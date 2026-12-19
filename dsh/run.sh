@@ -14,10 +14,11 @@ mkdir -p "${DSH_HOME}/workspace"
 
 # DSH refuses wildcard bind addresses, so listen on this container's own
 # address and let the Supervisor's port mapping publish it on host port 3080.
-# Read the address from /etc/hosts, keyed by the kernel hostname, so the
-# script needs no extra binaries.
-CONTAINER_IP="$(awk -v h="$(cat /proc/sys/kernel/hostname)" \
-    '$2 == h { print $1; exit }' /etc/hosts)"
+# Ask the network stack directly (Node is part of this image): matching the
+# kernel hostname against /etc/hosts fails on HA containers, whose hostname
+# and /etc/hosts entry need not agree. Prefer eth0, then any other
+# non-internal IPv4 address.
+CONTAINER_IP="$(node -e 'const ni=require("os").networkInterfaces();const pick=(i)=>i&&i.family==="IPv4"&&!i.internal;const e=(ni.eth0||[]).find(pick)||Object.values(ni).flat().find(pick);if(e)console.log(e.address);')"
 if [ -z "${CONTAINER_IP}" ]; then
     bashio::log.error "Could not determine this container's IP address"
     exit 1
