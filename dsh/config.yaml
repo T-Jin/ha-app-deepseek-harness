@@ -1,0 +1,44 @@
+name: DeepSeek Harness
+# Tracks the @deepseek-ai/dsh npm release; keep in sync with DSH_VERSION in
+# the Dockerfile. If the Supervisor rejects the pre-release suffix, use a
+# plain version here (e.g. "0.3.0") and pin DSH_VERSION in the Dockerfile.
+version: "0.3.0-rc.4"
+slug: deepseek_harness
+description: DeepSeek Harness coding agent — web UI with persistent sessions for DeepSeek models
+url: https://github.com/deepseek-ai/deepseek-harness
+arch:
+  - aarch64
+  - amd64
+# The Home Assistant base image ships its own init (S6 overlay v3).
+init: false
+startup: services
+boot: auto
+
+ports:
+  3080/tcp: 3080
+ports_description:
+  3080/tcp: DeepSeek Harness web UI
+webui: http://[HOST]:[PORT:3080]/
+# DSH has no verified health endpoint, so check only that the port accepts
+# connections rather than depending on an app-specific path.
+watchdog: tcp://[HOST]:[PORT:3080]
+
+# The harness home (profiles, sessions, settings) lives in this app's config
+# folder, so it is included in Home Assistant backups and can be opened with
+# the File editor or Samba apps (look for a folder ending in _deepseek_harness).
+map:
+  - type: app_config
+    read_only: false
+
+options:
+  deepseek_api_key: ""
+  trusted_host: ""
+schema:
+  # Optional: sets DEEPSEEK_API_KEY for the CLI. The key can also be entered
+  # in the web UI under Settings -> Models and persists in the app config folder.
+  deepseek_api_key: password?
+  # Optional but usually needed: the web UI's Host/Origin fence answers any
+  # browser authority not named by --trusted-host with 403s on API calls.
+  # Name the address you browse Home Assistant at, e.g. homeassistant.local
+  # or 192.168.1.10 (no scheme, no port).
+  trusted_host: str
