@@ -106,6 +106,19 @@ token; keep port 3080 on the LAN only.
   command sandbox prefers `bubblewrap` and falls back to Landlock; if neither
   is usable, tool commands fail closed with `SANDBOX_UNAVAILABLE` (check the
   app log).
+- **On Home Assistant OS the local sandbox is unusable, by design of the
+  platform.** HAOS runs apps under Docker's restricted default profile, which
+  denies the unprivileged user namespaces `bubblewrap` needs (the probe fails
+  with `Creating new namespace failed: Operation not permitted`), and the
+  Raspberry Pi kernel used by HAOS has no Landlock. The only confinement
+  available is the container itself. For a trusted home LAN this app is
+  therefore meant to run with the **danger-full-access** permission preset
+  (the Web UI's permission selector near the composer): the agent's blast
+  radius is then the container filesystem and its own `/config` data, and a
+  worst case is a rebuildable container. Granting `SYS_ADMIN` to the container
+  could re-enable `bubblewrap`, but it weakens the container boundary and
+  lowers HA's security rating for the app, so it is not shipped by default.
+  If you do not accept unconfined execution, do not use this app as packaged.
 
 ## Updating to a new DSH release
 
