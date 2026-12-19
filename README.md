@@ -51,6 +51,7 @@ The main target is a Raspberry Pi 4B running Home Assistant OS, but any
 | --- | --- | --- |
 | `deepseek_api_key` | *(unset)* | Sets `DEEPSEEK_API_KEY` for the app. Alternatively add keys in the web UI under Settings → Models; they persist in the app's config folder. |
 | `trusted_host` | *(unset)* | The hostname or IP browsers use to reach Home Assistant, e.g. `homeassistant.local`. The web UI rejects API calls from any other address unless it is named here. |
+| `public_url` | *(unset)* | The browser-facing root, e.g. `http://homeassistant.local:3080/`. When set, the printed startup URL, `LOGIN_URL.txt`, and `DSH_WEB_URL` advertise it instead of the container's internal address. The authority must also be named in `trusted_host`. |
 
 Changes to options take effect after restarting the app.
 
@@ -81,8 +82,12 @@ and use `/share/dsh` as the workspace instead.
 Set `trusted_host` to the exact address the other devices use — the Pi's LAN
 IP is the most reliable choice (give it a DHCP reservation); `homeassistant.local`
 also works where all client devices resolve mDNS. Any other authority gets
-403s on API calls. Access is plain HTTP and the startup URL in the Log tab
-carries the login token; keep port 3080 on the LAN only.
+403s on API calls. By default the startup URL names the container's internal
+address, which other devices cannot reach; set `public_url` to the
+browser-facing root (e.g. `http://homeassistant.local:3080/`) so the printed
+URL, `LOGIN_URL.txt`, and the agent's `DSH_WEB_URL` carry the address devices
+actually dial. Access is plain HTTP and the startup URL carries the login
+token; keep port 3080 on the LAN only.
 
 ### Security notes
 
@@ -133,6 +138,9 @@ back to a CMake source build on your Pi. The [run.sh](dsh/run.sh) start script
 resolves the container's IP, reads the app options with bashio, and launches
 `dsh --profile web`. DSH refuses wildcard bind addresses, so it listens on the
 container's own address and the Supervisor publishes it on host port 3080.
+The image also bundles pnpm, which backs the Plugins page and `dsh plugin`
+installs; installed plugins live under the app's config folder and survive
+app updates.
 
 ```
 repository.yaml       Repository metadata read by the Supervisor

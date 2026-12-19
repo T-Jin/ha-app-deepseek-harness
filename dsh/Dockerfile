@@ -24,8 +24,11 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # The published CLI package carries the built web UI and prebuilt native
-# binaries, so this step only downloads packages.
-RUN npm install -g @deepseek-ai/dsh@${DSH_VERSION}
+# binaries, so this step only downloads packages. pnpm backs `dsh plugin` and
+# the Plugins page's install/remove commands; without it those fail with
+# "spawn pnpm ENOENT". Installed plugins live under the app config folder and
+# survive app updates.
+RUN npm install -g @deepseek-ai/dsh@${DSH_VERSION} pnpm@10
 
 COPY run.sh /run.sh
 RUN chmod a+x /run.sh

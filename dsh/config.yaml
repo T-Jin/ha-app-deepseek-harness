@@ -42,3 +42,8 @@ schema:
   # Name the address you browse Home Assistant at, e.g. homeassistant.local
   # or 192.168.1.10 (no scheme, no port).
   trusted_host: str
+  # Optional: the browser-facing root, e.g. http://homeassistant.local:3080/.
+  # When set, the printed startup URL, LOGIN_URL.txt, and DSH_WEB_URL advertise
+  # it instead of the container's internal address. The authority must also be
+  # named in trusted_host; advertisement grants no trust.
+  public_url: url?

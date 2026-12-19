@@ -40,6 +40,14 @@ else
     bashio::log.info "Starting DeepSeek Harness web (harness home: ${DSH_HOME})"
 fi
 
+# Advertise the browser-facing root so the printed URL, LOGIN_URL.txt, and
+# DSH_WEB_URL name the address devices actually dial instead of the
+# container's internal address. The listener and the fence are unaffected.
+if bashio::config.has_value 'public_url'; then
+    DSH_ARGS+=(--public-url "$(bashio::config 'public_url')")
+    bashio::log.info "Advertising public URL: $(bashio::config 'public_url')"
+fi
+
 # --- Login URL capture ---------------------------------------------------
 # DSH prints the tokenized web URL once, at startup. Mirror all of dsh's
 # output to the container log and save the first line containing a URL to a
