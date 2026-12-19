@@ -149,5 +149,9 @@ packages, is MIT licensed and developed by DeepSeek.
 ## Credits
 
 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) is
-developed by DeepSeek. This repository is not affiliated with or endorsed by
-DeepSeek.
+developed by DeepSeek.
+
+The app icon (`dsh/icon.png`) is the official icon from the DeepSeek Harness
+desktop application, used here only to identify the software this app
+packages. DeepSeek and its logo are trademarks of DeepSeek; this repository
+is not affiliated with or endorsed by DeepSeek.
