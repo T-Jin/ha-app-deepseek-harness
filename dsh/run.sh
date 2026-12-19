@@ -14,7 +14,10 @@ mkdir -p "${DSH_HOME}/workspace"
 
 # DSH refuses wildcard bind addresses, so listen on this container's own
 # address and let the Supervisor's port mapping publish it on host port 3080.
-CONTAINER_IP="$(getent hosts "$(hostname)" | awk '{ print $1; exit }')"
+# Read the address from /etc/hosts, keyed by the kernel hostname, so the
+# script needs no extra binaries.
+CONTAINER_IP="$(awk -v h="$(cat /proc/sys/kernel/hostname)" \
+    '$2 == h { print $1; exit }' /etc/hosts)"
 if [ -z "${CONTAINER_IP}" ]; then
     bashio::log.error "Could not determine this container's IP address"
     exit 1

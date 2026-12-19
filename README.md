@@ -122,13 +122,17 @@ them to `ghcr.io`, and add e.g. `image: ghcr.io/t-jin/dsh-app` to
 ## How the app is built
 
 Nothing is compiled on your device. The [Dockerfile](dsh/Dockerfile) copies a
-prebuilt Node.js 24 runtime from the official multi-arch `node:24-alpine`
-image onto the Home Assistant base image and installs the published
-`@deepseek-ai/dsh` package (which carries the built web UI). The [run.sh](dsh/run.sh)
-start script resolves the container's IP, reads the app options, and launches
-`dsh --profile web`. DSH refuses wildcard bind addresses, so it listens on
-the container's own address and the Supervisor publishes it on host port
-3080.
+prebuilt Node.js 24 runtime from the official multi-arch `node:24-trixie-slim`
+image onto Home Assistant's Debian base image
+(`ghcr.io/home-assistant/base-debian:trixie`, which ships the same s6 overlay
+and bashio as the Alpine base) and installs the published `@deepseek-ai/dsh`
+package (which carries the built web UI). The base is Debian/glibc rather than
+Alpine/musl because dsh's koffi FFI dependency (3.1.1) ships prebuilt arm64
+binaries for glibc but not for musl; on Alpine its install script would fall
+back to a CMake source build on your Pi. The [run.sh](dsh/run.sh) start script
+resolves the container's IP, reads the app options with bashio, and launches
+`dsh --profile web`. DSH refuses wildcard bind addresses, so it listens on the
+container's own address and the Supervisor publishes it on host port 3080.
 
 ```
 repository.yaml       Repository metadata read by the Supervisor
