@@ -31,10 +31,22 @@ fi
 DSH_ARGS=(--profile web --no-open --host "${CONTAINER_IP}" --port 3080)
 
 # The Host/Origin fence answers any browser authority not named by
-# --trusted-host with 403s on API calls, so pass the configured authority.
+# --trusted-host with 403s on API calls. The flag takes one bare authority
+# per value and may be repeated, so split the comma-separated option into
+# separate arguments; entries are trimmed of surrounding whitespace and
+# empty ones (stray commas) are skipped.
 TRUSTED_HOST="$(bashio::config 'trusted_host')"
 if [ -n "${TRUSTED_HOST}" ]; then
-    DSH_ARGS+=(--trusted-host "${TRUSTED_HOST}")
+    _IFS_BACKUP="${IFS}"
+    IFS=',' read -ra _TH_ARR <<< "${TRUSTED_HOST}"
+    IFS="${_IFS_BACKUP}"
+    for _th in "${_TH_ARR[@]}"; do
+        _th="${_th#"${_th%%[![:space:]]*}"}"   # trim leading whitespace
+        _th="${_th%"${_th##*[![:space:]]}"}"   # trim trailing whitespace
+        if [ -n "${_th}" ]; then
+            DSH_ARGS+=(--trusted-host "${_th}")
+        fi
+    done
     bashio::log.info "Starting DeepSeek Harness web (trusted host: ${TRUSTED_HOST})"
 else
     bashio::log.info "Starting DeepSeek Harness web (harness home: ${DSH_HOME})"

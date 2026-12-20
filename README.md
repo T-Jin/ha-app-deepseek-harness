@@ -50,7 +50,7 @@ The main target is a Raspberry Pi 4B running Home Assistant OS, but any
 | Option | Default | Description |
 | --- | --- | --- |
 | `deepseek_api_key` | *(unset)* | Sets `DEEPSEEK_API_KEY` for the app. Alternatively add keys in the web UI under Settings → Models; they persist in the app's config folder. |
-| `trusted_host` | *(unset)* | The hostname or IP browsers use to reach Home Assistant, e.g. `homeassistant.local`. The web UI rejects API calls from any other address unless it is named here. |
+| `trusted_host` | *(unset)* | The hostname or IP browsers use to reach Home Assistant, e.g. `homeassistant.local`. Separate multiple addresses with commas (e.g. `homeassistant.local,192.168.1.10`). The web UI rejects API calls from any other address unless it is named here. |
 | `public_url` | *(unset)* | The browser-facing root, e.g. `http://homeassistant.local:3080/`. When set, the printed startup URL, `LOGIN_URL.txt`, and `DSH_WEB_URL` advertise it instead of the container's internal address. The authority must also be named in `trusted_host`. |
 
 Changes to options take effect after restarting the app.
